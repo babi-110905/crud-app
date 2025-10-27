@@ -1,25 +1,54 @@
-import logo from './logo.svg';
+import React, { useState } from 'react';
 import './App.css';
 
 function App() {
+  const [users, setUsers] = useState([]);
+  const [name, setName] = useState('');
+  const [editingIndex, setEditingIndex] = useState(-1);
+
+  const addUser = () => {
+    if (name.trim() === '') return;
+    if (editingIndex >= 0) {
+      const updated = [...users];
+      updated[editingIndex] = name;
+      setUsers(updated);
+      setEditingIndex(-1);
+    } else {
+      setUsers([...users, name]);
+    }
+    setName('');
+  };
+
+  const editUser = (index) => {
+    setName(users[index]);
+    setEditingIndex(index);
+  };
+
+  const deleteUser = (index) => {
+    setUsers(users.filter((_, i) => i !== index));
+  };
+
   return (
     <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.js</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
-      </header>
+      <h1>Simple CRUD App</h1>
+      <input
+        type="text"
+        value={name}
+        onChange={(e) => setName(e.target.value)}
+        placeholder="Enter user name"
+      />
+      <button onClick={addUser}>{editingIndex >= 0 ? 'Update' : 'Add'}</button>
+
+      <ul>
+        {users.map((u, i) => (
+          <li key={i}>
+            {u}{' '}
+            <button onClick={() => editUser(i)}>Edit</button>{' '}
+            <button onClick={() => deleteUser(i)}>Delete</button>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }
-
 export default App;
